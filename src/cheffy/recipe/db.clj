@@ -28,6 +28,12 @@
       :next.jdbc/update-count
       (pos?)))
 
+(defn delete-recipe!
+  [db recipe]
+  (-> (sql/delete! db :recipe recipe)
+      :next.jdbc/update-count
+      (pos?)))
+
 (defn find-recipe-by-id
   [db recipe-id]
   (with-open [conn (jdbc/get-connection db)]
