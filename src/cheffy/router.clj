@@ -7,7 +7,9 @@
             [reitit.ring.middleware.muuntaja :as muuntaja]
             [reitit.coercion.spec :as coercion-spec]
             [reitit.ring.coercion :as coercion]
-            [reitit.ring.middleware.exception :as exception]))
+            [reitit.ring.middleware.exception :as exception]
+            [reitit.dev.pretty :as pretty]
+            [reitit.ring.spec :as rs]))
 
 (def swagger-docs
   ["/swagger.json"
@@ -20,12 +22,14 @@
      :handler (swagger/create-swagger-handler)}}])
 
 (def router-config
-  {:data {:coercion coercion-spec/coercion
-          :muuntaja   m/instance
-          :middleware [swagger/swagger-feature
-                       muuntaja/format-middleware
-                       exception/exception-middleware
-                       coercion/coerce-request-middleware]}})
+  {:validate  rs/validate
+   :exception pretty/exception
+   :data      {:coercion   coercion-spec/coercion
+               :muuntaja   m/instance
+               :middleware [swagger/swagger-feature
+                            muuntaja/format-middleware
+                            ;;exception/exception-middleware
+                            coercion/coerce-request-middleware]}})
 
 (defn routes
   [env]

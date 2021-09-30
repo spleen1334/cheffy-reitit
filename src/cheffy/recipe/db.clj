@@ -3,15 +3,19 @@
             [next.jdbc :as jdbc]
             [clojure.string :as str]))
 
+(defn snake-case
+  [s]
+  (str/replace s #"-" "_"))
+
 (defn find-all-recipes
   [db uid]
   (with-open [conn (jdbc/get-connection db)]
-  (let [public (sql/find-by-keys conn :recipe {:public true})]
-    (if uid
-      (let [drafts (sql/find-by-keys conn :recipe {:public false :uid uid})]
-        {:public public
-         :drafts drafts})
-    {:public public}))))
+    (let [public (sql/find-by-keys conn :recipe {:public true})]
+      (if uid
+        (let [drafts (sql/find-by-keys conn :recipe {:public false :uid uid})]
+          {:public public
+           :drafts drafts})
+        {:public public}))))
 
 (defn snake-case
   [s]
@@ -44,3 +48,21 @@
         (assoc recipe
                :recipe/steps steps
                :recipe/ingredients ingredients)))))
+
+(defn favorite-recipe!
+  [db {:keys [recipe-id] :as data}]
+  (jdbc/with-transaction [tx db]; needs :options from db to function
+    (sql/insert! tx :recipe-favorite data (:options db))
+    (jdbc/execute-one! tx ["UPDATE recipe
+                            SET favorite_count = favorite_count + 1
+                            WHERE recipe_id = ?" recipe-id])))
+
+(defn unfavorite-recipe!
+  [db {:keys [recipe-id] :as data}]
+  (-> (jdbc/with-transaction [tx db] ; needs :options from db to function
+        (sql/delete! tx :recipe-favorite data (:options db))
+        (jdbc/execute-one! tx ["UPDATE recipe
+                                SET favorite_count = favorite_count - 1
+                                WHERE recipe_id = ?" recipe-id]))
+      :next.jdbc/update-count
+      (pos?)))
