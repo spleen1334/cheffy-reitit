@@ -82,3 +82,19 @@
   (-> (sql/delete! db :step step)
       :next.jdbc/update-count
       (pos?)))
+
+(defn insert-ingredient!
+  [db ingredient]
+  (sql/insert! db :ingredient ingredient))
+
+(defn update-ingredient!
+  [db ingredient]
+  (-> (sql/update! db :ingredient ingredient (select-keys ingredient [:ingredient-id]))
+      :next.jdbc/update-count
+      (pos?)))
+
+(defn delete-ingredient!
+  [db ingredient]
+  (-> (sql/delete! db :ingredient ingredient)
+      :next.jdbc/update-count
+      (pos?)))

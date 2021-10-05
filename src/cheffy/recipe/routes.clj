@@ -1,7 +1,8 @@
 (ns cheffy.recipe.routes
   (:require [cheffy.recipe.handlers :as recipe]
             [cheffy.responses :as responses]
-            [cheffy.middleware :as mw]))
+            [cheffy.middleware :as mw]
+            [muuntaja.core :as m]))
 
 (defn routes
   [env]
@@ -13,6 +14,7 @@
               :responses {200 {:body responses/recipes}}
               :summary   "List all recipes"}
        :post {:handler    (recipe/create-recipe! db)
+              :middleware [[mw/wrap-manage-recipes]]
               :parameters {:body {:name      string?
                                   :prep-time number?
                                   :img       string?}}
@@ -25,34 +27,50 @@
                  :responses  {200 {:body responses/recipe}}
                  :summary    "Retrieve recipe"}
         :put    {:handler    (recipe/update-recipe! db)
-                 :middleware [[mw/wrap-recipe-owner db]]
+                 :middleware [[mw/wrap-recipe-owner db] [mw/wrap-manage-recipes]]
                  :parameters {:path {:recipe-id string?}
                               :body {:name string? :prep-time int? :public boolean? :img string?}}
                  :responses  {204 {:body nil?}}
                  :summary    "Update recipe"}
         :delete {:handler    (recipe/delete-recipe! db)
-                 :middleware [[mw/wrap-recipe-owner db]]
+                 :middleware [[mw/wrap-recipe-owner db] [mw/wrap-manage-recipes]]
                  :parameters {:path {:recipe-id string?}}
                  :responses  {204 {:body nil?}}
                  :summary    "Delete recipe"}}]
-      ["/steps"
-       {:post   {:handler    (recipe/create-step! db)
-                 :parameters {:path {:recipe-id string?}
-                              :body {:description string? :sort number?}}
-                 :responses  {201 {:body {:step-id string?}}}
-                 :summary    "Create step"}
-        :put    {:handler    (recipe/update-step! db)
-                 :middleware [[mw/wrap-recipe-owner db]]
-                 :parameters {:path {:recipe-id string?}
-                              :body {:sort int? :description string? :step-id string?}}
-                 :responses  {204 {:body nil?}}
-                 :summary    "Update step"}
-        :delete {:handler    (recipe/delete-step! db)
-                 :middleware [[mw/wrap-recipe-owner db]]
-                 :parameters {:path {:recipe-id string?}
-                              :body {:step-id string?}}
-                 :responses  {204 {:body nil?}}
-                 :summary    "Delete step"}}]
+      ["/steps" {:middleware [[mw/wrap-recipe-owner db] [mw/wrap-manage-recipes]]}
+       [""
+        {:post   {:handler    (recipe/create-step! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:description string? :sort number?}}
+                  :responses  {201 {:body {:step-id string?}}}
+                  :summary    "Create step"}
+         :put    {:handler    (recipe/update-step! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:sort int? :description string? :step-id string?}}
+                  :responses  {204 {:body nil?}}
+                  :summary    "Update step"}
+         :delete {:handler    (recipe/delete-step! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:step-id string?}}
+                  :responses  {204 {:body nil?}}
+                  :summary    "Delete step"}}]]
+      ["/ingredients" {:middleware [[mw/wrap-recipe-owner db] [mw/wrap-manage-recipes]]}
+       [""
+        {:post   {:handler    (recipe/create-ingredient! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:sort number? :name string? :amount int? :measure string?}}
+                  :responses  {201 {:body {:ingredient-id string?}}}
+                  :summary    "Create ingredient"}
+         :put    {:handler    (recipe/update-ingredient! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:name string? :sort int? :ingredient-id string? :amount int? :measure string?}}
+                  :responses  {204 {:body nil?}}
+                  :summary    "Update ingredient"}
+         :delete {:handler    (recipe/delete-ingredient! db)
+                  :parameters {:path {:recipe-id string?}
+                               :body {:ingredient-id string?}}
+                  :responses  {204 {:body nil?}}
+                  :summary    "Delete ingredient"}}]]
       ["/favorite"
        {:post    {:handler    (recipe/favorite-recipe! db)
                   :parameters {:path {:recipe-id string?}}
