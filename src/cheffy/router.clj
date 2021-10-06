@@ -10,6 +10,7 @@
             [reitit.ring.coercion :as coercion]
             [reitit.ring.middleware.exception :as exception]
             [reitit.dev.pretty :as pretty]
+            [reitit.ring.middleware.dev :as dev]
             [reitit.ring.spec :as rs]))
 
 (def swagger-docs
@@ -24,12 +25,13 @@
 
 (def router-config
   {:validate  rs/validate
+   ;; :reitit.middleware/transform dev/print-request-diffs  ; debuggin middleware
    :exception pretty/exception
    :data      {:coercion   coercion-spec/coercion
                :muuntaja   m/instance
                :middleware [swagger/swagger-feature
                             muuntaja/format-middleware
-                            ;;exception/exception-middleware
+                            exception/exception-middleware
                             coercion/coerce-request-middleware]}})
 
 (defn routes

@@ -2,7 +2,18 @@
   (:require [clojure.test :refer :all]
             [cheffy.test-system :as ts]))
 
-(use-fixtures :once ts/account-fixture)
+(defn account-fixture
+  [f]
+  (ts/go)
+  (ts/create-auth0-test-user
+   {:connection "Username-Password-Authentication"
+    :email "account-tester@cheffy.app"
+    :password "Tester1234"})
+  (reset! ts/token (ts/get-test-token "account-tester@cheffy.app"))
+  (f)
+  (reset! ts/token nil))
+
+(use-fixtures :once account-fixture)
 
 (deftest account-tests
 

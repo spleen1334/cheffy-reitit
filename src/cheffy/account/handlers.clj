@@ -13,20 +13,20 @@
       (rr/status 201))))
 
 (defn delete-account!
-  [db]
+  [db auth0]
   (fn [request]
     (let [uid (-> request :claims :sub)
           delete-auth0-account! (http/delete (str "https://learn-reitit-clojure-be.eu.auth0.com/api/v2/users/" uid)
-                                        {:headers {"Authorization" (str "Bearer " (auth0/get-management-token))}})]
+                                        {:headers {"Authorization" (str "Bearer " (auth0/get-management-token auth0))}})]
       (when (= (:status delete-auth0-account!) 204)
         (account-db/delete-account! db {:uid uid})
         (rr/status 204)))))
 
 (defn update-role-to-cook!
-  []
+  [auth0]
   (fn [request]
     (let [uid (-> request :claims :sub)
-          token (auth0/get-management-token)]
+          token (auth0/get-management-token auth0)]
       (->> {:headers          {"Authorization" (str "Bearer " token)}
             :cookie-policy    :standard
             :content-type     :json

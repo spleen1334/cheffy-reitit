@@ -37,8 +37,8 @@
     (let [recipe-id (-> request :parameters :path :recipe-id)
           uid (-> request :claim :sub)
           recipe (-> request :parameters :body)
-          update-successful? (recipe-db/update-recipe! db (assoc recipe :recipe-id recipe-id))]
-      (if update-successful?
+          updated? (recipe-db/update-recipe! db (assoc recipe :recipe-id recipe-id))]
+      (if updated?
         (rr/status 204)
         (rr/not-found {:type    "recipe-not-found"
                        :message "Recipe not found"
@@ -89,8 +89,8 @@
   [db]
   (fn [request]
     (let [step (-> request :parameters :body)
-          update? (recipe-db/update-step! db step)]
-      (if update?
+          updated? (recipe-db/update-step! db step)]
+      (if updated?
         (rr/status 204)
         (rr/bad-request (select-keys step [:step-id]))))))
 
@@ -117,8 +117,8 @@
   [db]
   (fn [request]
     (let [ingredient (-> request :parameters :body)
-          update? (recipe-db/update-ingredient! db ingredient)]
-      (if update?
+          updated? (recipe-db/update-ingredient! db ingredient)]
+      (if updated?
         (rr/status 204)
         (rr/bad-request (select-keys ingredient [:ingredient-id]))))))
 

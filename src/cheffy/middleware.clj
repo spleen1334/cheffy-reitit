@@ -32,7 +32,7 @@
    :description "Middleware to check if a user can manage recipes"
    :wrap (fn [handler]
            (fn [request]
-             (let [roles (get-in request [:claims "url...."])]
+             (let [roles (get-in request [:claims "https://api.chaffy-app.test/roles"])]
                (if (some #{"manage-recipes"} roles)
                  (handler request)
                  (-> (rr/response {:message "You need to be a cook to manage recipes"
