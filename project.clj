@@ -10,7 +10,8 @@
                  [org.postgresql/postgresql "42.2.14"]
                  [clj-http "3.10.0"]
                  [ovotech/ring-jwt "1.3.0"]
-                 [camel-snake-kebab "0.4.1"]]
+                 [camel-snake-kebab "0.4.1"]
+                 [com.zaxxer/HikariCP "3.4.5"]]
   :profiles {:uberjar {:aot :all}
              :dev {:source-paths ["dev/src"]
                    :resource-paths ["dev/resources"]
