@@ -31,6 +31,19 @@
    {:compile reitit.coercion/compile-request-coercers}))
 
 (comment
+
+  (set! *print-namespace-maps* false)
+
+  (let [conversations (sql/find-by-keys db :conversation {:uid "auth0|5ef440986e8fbb001355fd9c"})]
+    (for [{:conversation/keys [conversation-id]} conversations]
+      :let [created-at (sql/query db ["SELECT created_at FROM message
+                                       WHERE conversation_id = ?
+                                       ORDER BY created_at DESC
+                                       LIMIT 1" "8d4ab926-d5cc-483d-9af0-19627ed468eb"])
+            with (sql/query db ["SELECT uid FROM conversation
+                                 WHERE uid != ? AND conversation_id = ?" "auth0|5ef440986e8fbb001355fd9c" "8d4ab926-d5cc-483d-9af0-19627ed468eb"])
+            [{:account/keys [name picture]}] (sql/find-by-keys db :account {:uid "mark@mailinator.com"})]))
+
   (go)
 
   (app {:request-method :get
@@ -47,17 +60,17 @@
    (reitit.core/match-by-path router "/v1/recipes/1234"))
 
   (-> (app {:request-method :get
-        :uri "/v1/recipes/1234-recipe"})
+            :uri "/v1/recipes/1234-recipe"})
       :body
       (slurp))
 
   (-> (app {:request-method :post
-        :uri "/v1/recipes"
-        :body-params {:name "Janjetina"
-                      :prep-time 40
-                      :img "image-url.jpg"}})
-       :body
-       (slurp))
+            :uri "/v1/recipes"
+            :body-params {:name "Janjetina"
+                          :prep-time 40
+                          :img "image-url.jpg"}})
+      :body
+      (slurp))
 
   (pprint (macroexpand '(ns coercion (:require [clojure.pprint :refer [pprint]]))))
 
