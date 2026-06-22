@@ -1,0 +1,11 @@
+{
+ :server/jetty {:handler #ig/ref :cheffy/app
+                :port 3000}
+
+ :cheffy/app {:jdbc-url #ig/ref :db/postgres
+              :auth0 #ig/ref :auth/auth0}
+
+ :db/postgres {:jdbc-url "jdbc:postgresql://localhost:5432/cheffy?user=postgres&password=postgres"}
+
+ :auth/auth0 {:client-secret "replace-with-local-auth0-client-secret"}
+}
